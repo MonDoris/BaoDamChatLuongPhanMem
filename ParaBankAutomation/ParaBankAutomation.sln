@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36414.22 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParaBankAutomation", "ParaBankAutomation\ParaBankAutomation.csproj", "{8C83BC74-6578-46EC-B85F-296AB56905F8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8C83BC74-6578-46EC-B85F-296AB56905F8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8C83BC74-6578-46EC-B85F-296AB56905F8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8C83BC74-6578-46EC-B85F-296AB56905F8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8C83BC74-6578-46EC-B85F-296AB56905F8}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {F16E7591-E9B3-40B4-8C28-0B15E5BDC21C}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,4 @@
+PayeeName,Address,City,State,ZipCode,Phone,Account,VerifyAccount,Amount,ExpectedMessage
+John Doe,123 Main St,HCM,VN,70000,0901234567,12345,12345,50,Bill Payment Complete
+,123 Main St,HCM,VN,70000,0901234567,12345,12345,50,Payee name is required.
+John Doe,123 Main St,HCM,VN,70000,0901234567,12345,99999,50,The account numbers do not match.

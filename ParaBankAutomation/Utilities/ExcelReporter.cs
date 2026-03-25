@@ -1,0 +1,71 @@
+﻿using ClosedXML.Excel;
+using System;
+using System.IO;
+
+namespace ParaBankAutomation.Utilities
+{
+    public static class ExcelReporter
+    {
+        private static string filePath;
+
+        static ExcelReporter()
+        {
+            string workingDirectory = Environment.CurrentDirectory;
+            string projectDirectory = Directory.GetParent(workingDirectory).Parent.Parent.FullName;
+            string reportDir = Path.Combine(projectDirectory, "Reports");
+
+            if (!Directory.Exists(reportDir))
+            {
+                Directory.CreateDirectory(reportDir);
+            }
+
+            filePath = Path.Combine(reportDir, $"TestReport_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
+
+            using (var workbook = new XLWorkbook())
+            {
+                var worksheet = workbook.Worksheets.Add("Test Results");
+                worksheet.Cell(1, 1).Value = "STT";
+                worksheet.Cell(1, 2).Value = "Tên kịch bản (Test Name)";
+                worksheet.Cell(1, 3).Value = "Kết quả";
+                worksheet.Cell(1, 4).Value = "Thời gian chạy";
+                worksheet.Cell(1, 5).Value = "Đường dẫn ảnh lỗi";
+
+                var header = worksheet.Range("A1:E1");
+                header.Style.Font.Bold = true;
+                header.Style.Fill.BackgroundColor = XLColor.Yellow;
+
+                worksheet.Columns().AdjustToContents();
+                workbook.SaveAs(filePath);
+            }
+        }
+
+        public static void WriteResult(int stt, string testName, string status, string duration, string note)
+        {
+            using (var workbook = new XLWorkbook(filePath))
+            {
+                var worksheet = workbook.Worksheet(1);
+                int newRow = worksheet.LastRowUsed().RowNumber() + 1;
+
+                worksheet.Cell(newRow, 1).Value = stt;
+                worksheet.Cell(newRow, 2).Value = testName;
+                worksheet.Cell(newRow, 3).Value = status;
+                worksheet.Cell(newRow, 4).Value = duration;
+                worksheet.Cell(newRow, 5).Value = note;
+
+                if (status == "Passed")
+                {
+                    worksheet.Cell(newRow, 3).Style.Font.FontColor = XLColor.Green;
+                    worksheet.Cell(newRow, 3).Style.Font.Bold = true;
+                }
+                else
+                {
+                    worksheet.Cell(newRow, 3).Style.Font.FontColor = XLColor.Red;
+                    worksheet.Cell(newRow, 3).Style.Font.Bold = true;
+                }
+
+                worksheet.Columns().AdjustToContents();
+                workbook.Save();
+            }
+        }
+    }
+}

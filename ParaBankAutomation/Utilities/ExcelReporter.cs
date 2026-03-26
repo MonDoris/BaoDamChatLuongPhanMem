@@ -1,4 +1,4 @@
-﻿using ClosedXML.Excel;
+using ClosedXML.Excel;
 using System;
 using System.IO;
 
@@ -6,12 +6,14 @@ namespace ParaBankAutomation.Utilities
 {
     public static class ExcelReporter
     {
-        private static string filePath;
+        private static readonly string filePath;
+        private static readonly object fileLock = new object();
+
+        public static string ReportPath => filePath;
 
         static ExcelReporter()
         {
-            string workingDirectory = Environment.CurrentDirectory;
-            string projectDirectory = Directory.GetParent(workingDirectory).Parent.Parent.FullName;
+            string projectDirectory = ResolveProjectDirectory();
             string reportDir = Path.Combine(projectDirectory, "Reports");
 
             if (!Directory.Exists(reportDir))
@@ -41,31 +43,57 @@ namespace ParaBankAutomation.Utilities
 
         public static void WriteResult(int stt, string testName, string status, string duration, string note)
         {
-            using (var workbook = new XLWorkbook(filePath))
+            lock (fileLock)
             {
-                var worksheet = workbook.Worksheet(1);
-                int newRow = worksheet.LastRowUsed().RowNumber() + 1;
-
-                worksheet.Cell(newRow, 1).Value = stt;
-                worksheet.Cell(newRow, 2).Value = testName;
-                worksheet.Cell(newRow, 3).Value = status;
-                worksheet.Cell(newRow, 4).Value = duration;
-                worksheet.Cell(newRow, 5).Value = note;
-
-                if (status == "Passed")
+                using (var workbook = new XLWorkbook(filePath))
                 {
-                    worksheet.Cell(newRow, 3).Style.Font.FontColor = XLColor.Green;
-                    worksheet.Cell(newRow, 3).Style.Font.Bold = true;
-                }
-                else
-                {
-                    worksheet.Cell(newRow, 3).Style.Font.FontColor = XLColor.Red;
-                    worksheet.Cell(newRow, 3).Style.Font.Bold = true;
-                }
+                    var worksheet = workbook.Worksheet(1);
+                    int lastUsedRow = worksheet.LastRowUsed()?.RowNumber() ?? 1;
+                    int newRow = lastUsedRow + 1;
 
-                worksheet.Columns().AdjustToContents();
-                workbook.Save();
+                    worksheet.Cell(newRow, 1).Value = stt;
+                    worksheet.Cell(newRow, 2).Value = testName;
+                    worksheet.Cell(newRow, 3).Value = status;
+                    worksheet.Cell(newRow, 4).Value = duration;
+                    worksheet.Cell(newRow, 5).Value = note;
+
+                    if (status == "Passed")
+                    {
+                        worksheet.Cell(newRow, 3).Style.Font.FontColor = XLColor.Green;
+                        worksheet.Cell(newRow, 3).Style.Font.Bold = true;
+                    }
+                    else
+                    {
+                        worksheet.Cell(newRow, 3).Style.Font.FontColor = XLColor.Red;
+                        worksheet.Cell(newRow, 3).Style.Font.Bold = true;
+                    }
+
+                    worksheet.Columns().AdjustToContents();
+                    workbook.Save();
+                }
             }
+        }
+
+        public static string GetArtifactDirectory(string folderName)
+        {
+            return Path.Combine(ResolveProjectDirectory(), folderName);
+        }
+
+        private static string ResolveProjectDirectory()
+        {
+            DirectoryInfo? current = new DirectoryInfo(AppContext.BaseDirectory);
+
+            while (current != null)
+            {
+                if (current.GetFiles("*.csproj").Length > 0)
+                {
+                    return current.FullName;
+                }
+
+                current = current.Parent;
+            }
+
+            return Directory.GetCurrentDirectory();
         }
     }
 }

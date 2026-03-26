@@ -1,9 +1,8 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using NUnit.Framework.Interfaces;
 using OpenQA.Selenium;
 using ParaBankAutomation.Utilities;
 using System;
-using System.IO;
 using System.Diagnostics; // 1. THÊM THƯ VIỆN NÀY ĐỂ DÙNG ĐỒNG HỒ BẤM GIỜ
 
 namespace ParaBankAutomation.Tests
@@ -25,6 +24,7 @@ namespace ParaBankAutomation.Tests
 
             driver = DriverFactory.InitDriver();
             driver.Navigate().GoToUrl("https://parabank.parasoft.com/parabank/index.htm");
+            TestContext.Progress.WriteLine($"Report sẽ được lưu tại: {ExcelReporter.ReportPath}");
         }
 
         [TearDown]
@@ -52,6 +52,7 @@ namespace ParaBankAutomation.Tests
 
                 // Ghi kết quả ra Excel
                 ExcelReporter.WriteResult(testCount, testName, status, duration, noteOrScreenshotPath);
+                TestContext.Progress.WriteLine($"Đã ghi kết quả test vào report: {ExcelReporter.ReportPath}");
 
                 driver.Quit();
                 driver.Dispose();
@@ -66,9 +67,7 @@ namespace ParaBankAutomation.Tests
                 string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
                 string fileName = $"{testName}_{timestamp}.png";
 
-                string workingDirectory = Environment.CurrentDirectory;
-                string projectDirectory = Directory.GetParent(workingDirectory).Parent.Parent.FullName;
-                string screenshotDir = Path.Combine(projectDirectory, "Screenshots");
+                string screenshotDir = ExcelReporter.GetArtifactDirectory("Screenshots");
 
                 if (!Directory.Exists(screenshotDir))
                 {
@@ -77,7 +76,8 @@ namespace ParaBankAutomation.Tests
 
                 string fullPath = Path.Combine(screenshotDir, fileName);
 
-                ITakesScreenshot screenshotDriver = driver as ITakesScreenshot;
+                ITakesScreenshot screenshotDriver = driver as ITakesScreenshot
+                    ?? throw new InvalidOperationException("Driver hiện tại không hỗ trợ chụp ảnh.");
                 Screenshot screenshot = screenshotDriver.GetScreenshot();
                 screenshot.SaveAsFile(fullPath);
 
